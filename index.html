@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Girasol Neón Creciendo 🌻</title>
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: radial-gradient(circle, #001a1a, #000);
+}
+canvas {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+}
+resize();
+addEventListener("resize", resize);
+
+// 🌱 Progreso de crecimiento
+let growStem = 0;
+let growLeaves = 0;
+let growPetals = 0;
+let growCenter = 0;
+
+// 💛 Corazones
+const hearts = Array.from({ length: 60 }, () => createHeart());
+
+function createHeart() {
+    return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: 10 + Math.random() * 15,
+        speed: 1 + Math.random() * 2,
+        drift: (Math.random() - 0.5) * 0.4,
+        glow: Math.random() * Math.PI * 2
+    };
+}
+
+function drawHeart(h) {
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.scale(h.size / 20, h.size / 20);
+
+    const pulse = (Math.sin(h.glow) + 1) * 10;
+    ctx.shadowColor = "#fff59d";
+    ctx.shadowBlur = 20 + pulse;
+    ctx.fillStyle = "#ffeb3b";
+
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.bezierCurveTo(-10, -20, -25, -5, 0, 15);
+    ctx.bezierCurveTo(25, -5, 10, -20, 0, -10);
+    ctx.fill();
+    ctx.restore();
+}
+
+// 🌻 Girasol creciendo
+function drawSunflower() {
+    const cx = canvas.width / 2;
+    const baseY = canvas.height * 0.9;
+    const headY = canvas.height * 0.45;
+
+    // 🌿 TALLO
+    ctx.strokeStyle = "#00ff99";
+    ctx.lineWidth = 18;
+    ctx.shadowColor = "#00ff99";
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY);
+    ctx.lineTo(cx, baseY - growStem);
+    ctx.stroke();
+
+    // 🍃 HOJAS
+    if (growStem > 150) {
+        ctx.fillStyle = "#00ffaa";
+        ctx.shadowBlur = 25;
+
+        ctx.beginPath();
+        ctx.ellipse(
+            cx - 40,
+            baseY - growStem * 0.5,
+            growLeaves * 0.6,
+            growLeaves * 0.3,
+            -0.5,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(
+            cx + 40,
+            baseY - growStem * 0.6,
+            growLeaves * 0.6,
+            growLeaves * 0.3,
+            0.5,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+    }
+
+    // 🌼 PÉTALOS
+    if (growPetals > 0) {
+        const petals = Math.floor(growPetals);
+        const radius = 120;
+
+        for (let i = 0; i < petals; i++) {
+            const angle = (Math.PI * 2 / 36) * i;
+            ctx.save();
+            ctx.translate(cx, headY);
+            ctx.rotate(angle);
+
+            ctx.fillStyle = "#ffee58";
+            ctx.shadowColor = "#fff176";
+            ctx.shadowBlur = 25;
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(radius * 0.7, 15, radius, 0);
+            ctx.quadraticCurveTo(radius * 0.7, -15, 0, 0);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    // 🌻 CENTRO
+    if (growCenter > 0) {
+        const seeds = Math.floor(growCenter);
+        const golden = Math.PI * (3 - Math.sqrt(5));
+
+        for (let i = 0; i < seeds; i++) {
+            const r = Math.sqrt(i) * 4;
+            const a = i * golden;
+
+            const x = cx + r * Math.cos(a);
+            const y = headY + r * Math.sin(a);
+
+            ctx.fillStyle = "#6d4c41";
+            ctx.shadowColor = "#ffca28";
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 💛 corazones
+    hearts.forEach(h => {
+        drawHeart(h);
+        h.y += h.speed;
+        h.x += h.drift;
+        h.glow += 0.05;
+        if (h.y > canvas.height + 30) Object.assign(h, createHeart());
+    });
+
+    // 🌱 crecimiento progresivo
+    if (growStem < canvas.height * 0.45) growStem += 2;
+    if (growStem > 150 && growLeaves < 80) growLeaves += 1.2;
+    if (growLeaves > 40 && growPetals < 36) growPetals += 0.3;
+    if (growPetals >= 36 && growCenter < 900) growCenter += 8;
+
+    drawSunflower();
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
